@@ -1,13 +1,58 @@
+"use client";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface ComparisonBarProps {
-  selectedCount: number;
+  selectedIds: string[];
 }
 
-export function ComparisonBar({ selectedCount }: ComparisonBarProps) {
+export function ComparisonBar({ selectedIds }: ComparisonBarProps) {
+  const selectedCount = selectedIds.length;
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const handleCompare = () => {
+    if (selectedIds.length < 2) return;
+
+    const params = new URLSearchParams();
+
+    // Always include the selected IDs
+    params.set("ids", selectedIds.join(","));
+
+    // Preserve search context — service / query
+    const q = searchParams.get("q");
+    if (q) params.set("service", q);
+
+    // Preserve location context
+    const city = searchParams.get("city");
+    if (city) params.set("city", city);
+
+    const lat = searchParams.get("lat");
+    const lng = searchParams.get("lng");
+    if (lat && lng) {
+      params.set("lat", lat);
+      params.set("lng", lng);
+    }
+
+    // Preserve filter context
+    const distance = searchParams.get("distance");
+    if (distance) params.set("distance", distance);
+
+    const maxPrice = searchParams.get("maxPrice");
+    if (maxPrice) params.set("maxPrice", maxPrice);
+
+    const rating = searchParams.get("rating");
+    if (rating) params.set("rating", rating);
+
+    const availableToday = searchParams.get("availableToday");
+    if (availableToday) params.set("availableToday", availableToday);
+
+    router.push(`/compare?${params.toString()}`);
+  };
+
   return (
     <AnimatePresence>
       {selectedCount >= 2 && (
@@ -22,13 +67,16 @@ export function ComparisonBar({ selectedCount }: ComparisonBarProps) {
               <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
                 {selectedCount}
               </div>
-              <span className="font-medium text-foreground">Hospitals selected</span>
+              <span className="font-medium text-foreground">
+                {selectedCount === 4 ? "Max" : ""} Hospitals selected
+              </span>
             </div>
-            <Link href="/compare">
-              <Button className="rounded-full bg-accent text-black hover:bg-accent/90 shadow-[0_0_15px_rgba(251,191,36,0.3)]">
-                Compare Now <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-            </Link>
+            <Button
+              onClick={handleCompare}
+              className="rounded-full bg-accent text-black hover:bg-accent/90 shadow-[0_0_15px_rgba(251,191,36,0.3)]"
+            >
+              Compare Now <ArrowRight className="ml-2 w-4 h-4" />
+            </Button>
           </div>
         </motion.div>
       )}

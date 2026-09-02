@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Search, MapPin, Activity, ShieldCheck, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MOCK_HOSPITALS } from '@/services/mockData';
@@ -25,7 +26,9 @@ export default function Home() {
           </p>
           
           {/* Search Bar */}
-          <SmartSearchBar />
+          <Suspense fallback={<div className="h-12 w-full max-w-3xl glass rounded-full p-2" />}>
+            <SmartSearchBar />
+          </Suspense>
         </div>
       </section>
 

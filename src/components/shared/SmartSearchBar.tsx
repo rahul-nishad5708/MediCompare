@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search, MapPin } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { LocationSelector } from './LocationSelector';
 
 interface SmartSearchBarProps {
   initialQuery?: string;
@@ -14,12 +15,17 @@ interface SmartSearchBarProps {
 export function SmartSearchBar({ initialQuery = '', className }: SmartSearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams(searchParams.toString());
       params.set('q', query.trim());
+      router.push(`/search?${params.toString()}`);
+    } else {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete('q');
       router.push(`/search?${params.toString()}`);
     }
   };
@@ -42,9 +48,8 @@ export function SmartSearchBar({ initialQuery = '', className }: SmartSearchBarP
           className="w-full bg-transparent border-none outline-none focus:ring-0 text-foreground placeholder:text-muted-foreground px-4 h-12"
         />
       </div>
-      <div className="hidden md:flex items-center px-4 border-l border-border">
-        <MapPin className="h-5 w-5 text-muted-foreground mr-2" />
-        <span className="text-muted-foreground whitespace-nowrap">Mumbai, MH</span>
+      <div className="hidden md:flex items-center border-l border-border pl-2">
+        <LocationSelector />
       </div>
       <Button type="submit" size="lg" className="rounded-full px-8 text-black bg-accent hover:bg-accent/90 shadow-[0_0_15px_rgba(251,191,36,0.3)]">
         Search

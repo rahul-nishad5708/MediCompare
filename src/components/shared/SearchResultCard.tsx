@@ -9,9 +9,11 @@ interface SearchResultCardProps {
   result: SearchResult;
   isSelected?: boolean;
   onToggleCompare?: () => void;
+  isMaxSelected?: boolean; // True when 4 hospitals are already selected and this isn't one
+  index?: number; // Position in list — first card gets priority image loading
 }
 
-export function SearchResultCard({ result, isSelected, onToggleCompare }: SearchResultCardProps) {
+export function SearchResultCard({ result, isSelected, onToggleCompare, isMaxSelected, index = 0 }: SearchResultCardProps) {
   const { hospital, service, distance, nearbyAveragePrice, priceDifference } = result;
 
   const isBestPrice = priceDifference && priceDifference < -500;
@@ -35,6 +37,7 @@ export function SearchResultCard({ result, isSelected, onToggleCompare }: Search
               alt={hospital.name} 
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
+              priority={index < 2}
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-background to-transparent" />
@@ -62,14 +65,21 @@ export function SearchResultCard({ result, isSelected, onToggleCompare }: Search
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button 
+                <Button
                   variant={isSelected ? "default" : "outline"}
                   size="sm"
-                  className={isSelected ? "bg-primary text-primary-foreground" : ""}
+                  disabled={!isSelected && isMaxSelected}
+                  className={`${
+                    isSelected
+                      ? "bg-primary text-primary-foreground"
+                      : isMaxSelected
+                      ? "opacity-40 cursor-not-allowed"
+                      : ""
+                  }`}
                   onClick={onToggleCompare}
                 >
                   {isSelected ? <Check className="w-4 h-4 mr-1" /> : null}
-                  {isSelected ? "Selected" : "Compare"}
+                  {isSelected ? "Selected" : isMaxSelected ? "Max Reached" : "Compare"}
                 </Button>
               </div>
             </div>
